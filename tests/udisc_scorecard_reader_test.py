@@ -17,8 +17,8 @@ def test_udisc_object(udisc_object):
     assert "course" in udisc_object.data
     assert "date" in udisc_object.data
     assert "location" in udisc_object.data
-    assert "scorecard_id" in udisc_object.data
     assert "players" in udisc_object.data
+    assert "scorecard_id" in udisc_object.data
     assert isinstance(udisc_object.data["course"]["holes"], list)
     assert isinstance(udisc_object.data["players"], list)
 
@@ -29,6 +29,11 @@ def test_parse_header(udisc_object):
 
         udisc_object.parseHeader(soup)
 
+        assert udisc_object.data["course"]["layout"] == "Layout"
+        assert (
+            udisc_object.data["course"]["layout_url"]
+            == "https://udisc.com/courses/disc-golf-course/layouts/42/layout"
+        )
         assert udisc_object.data["course"]["name"] == "Disc Golf Course"
         assert (
             udisc_object.data["course"]["url"]

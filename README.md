@@ -33,6 +33,8 @@ The shape of the resulting dictionary is:
     "course": {
         "name": "Disc Golf Course Name",
         "url": "https://udisc.com/courses/disc-golf-course",
+        "layout": "Layout",
+        "layout_url": "https://udisc.com/courses/disc-golf-course/layouts/42/layout",
         "holes": [
             {"number": "1", "par": 3},
             ...

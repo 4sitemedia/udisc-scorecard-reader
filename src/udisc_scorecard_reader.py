@@ -12,6 +12,8 @@ class UDiscScorecardReader:
             "course": {
                 "name": "",
                 "url": "",
+                "layout": "",
+                "layout_url": "",
                 "holes": [],
                 "par": "",
             },
@@ -38,7 +40,12 @@ class UDiscScorecardReader:
             if not isinstance(element, Tag):
                 continue
 
-            if index == 1:
+            if index == 0:
+                self.data["course"]["layout"] = element.a.string
+                self.data["course"]["layout_url"] = (
+                    "https://udisc.com" + element.a["href"]
+                )
+            elif index == 1:
                 self.data["date"] = element.span.string
             elif index == 2:
                 self.data["location"] = element.a.string

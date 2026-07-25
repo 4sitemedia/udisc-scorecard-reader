@@ -1,0 +1,137 @@
+import re
+from urllib.parse import urlsplit
+
+import requests
+from bs4 import BeautifulSoup, Tag
+
+
+class UDiscScorecardReader:
+    def __init__(self):
+        self.data = {
+            "scorecard_id": "",
+            "course": {
+                "name": "",
+                "url": "",
+                "holes": [],
+                "par": "",
+            },
+            "date": "",
+            "location": "",
+            "players": [],
+        }
+
+    def parse(self, url):
+        self.validate_url(url)
+
+        soup = self.request()
+
+        self.parseHeader(soup)
+        self.parseTableHead(soup)
+        self.parseTableBody(soup)
+
+    def parseHeader(self, soup):
+        self.data["course"]["name"] = soup.h1.string
+        self.data["course"]["url"] = "https://udisc.com" + soup.h1.parent["href"]
+
+        index = 0
+        for element in soup.h1.parent.find_next_sibling("div").contents:
+            if not isinstance(element, Tag):
+                continue
+
+            if index == 1:
+                self.data["date"] = element.span.string
+            elif index == 2:
+                self.data["location"] = element.a.string
+
+            index += 1
+
+    def parseTableHead(self, soup):
+        cell_index = 0
+        holes = []
+
+        for cell in soup.table.thead.tr:
+            if not isinstance(cell, Tag):
+                continue
+
+            if cell_index > 1:
+                container_index = 0
+                hole = {}
+
+                for container in cell.div.div:
+                    if not isinstance(container, Tag):
+                        continue
+
+                    if container_index == 0:
+                        hole["number"] = container.string
+                    elif container_index == 2:
+                        hole["par"] = int(container.string)
+
+                    container_index += 1
+
+                holes.append(hole)
+
+            cell_index += 1
+
+        total = holes.pop()
+
+        self.data["course"]["holes"] = holes
+        self.data["course"]["par"] = total["par"]
+
+    def parseTableBody(self, soup):
+        for row in soup.table.tbody.children:
+            if not isinstance(row, Tag):
+                continue
+
+            cell_index = 0
+            player = {
+                "name": "",
+                "username": "",
+                "scores": [],
+            }
+
+            for cell in row.children:
+                if not isinstance(cell, Tag):
+                    continue
+
+                if cell_index == 0:
+                    player["place"] = cell.string
+                elif cell_index == 1:
+                    user = cell.find_all("div", {"class": "truncate"})
+                    player["name"] = user[0].string
+
+                    for element in user[1].stripped_strings:
+                        player["username"] += element
+                elif cell_index - 2 == len(self.data["course"]["holes"]):
+                    for total_index, element in enumerate(cell.stripped_strings):
+                        if total_index == 0:
+                            player["final_score"] = element
+                        elif total_index == 2:
+                            player["total_score"] = int(element)
+                elif cell_index > 1:
+                    player["scores"].append(
+                        {
+                            "hole": self.data["course"]["holes"][cell_index - 2][
+                                "number"
+                            ],
+                            "score": int(cell.span.string),
+                        }
+                    )
+
+                cell_index += 1
+
+            self.data["players"].append(player)
+
+    def request(self):
+        response = requests.get(self.url)
+
+        return BeautifulSoup(response.text, "html.parser")
+
+    def validate_url(self, url):
+        pieces = urlsplit(url)
+        matches = re.findall(r"^/scorecards/scorecard_([\w]+)$", pieces.path)
+
+        if not pieces.netloc.endswith("udisc.com") or len(matches) != 1:
+            raise ValueError("Invalid UDisc URL")
+
+        self.url = url
+        self.data["scorecard_id"] = matches[0]

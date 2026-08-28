@@ -66,7 +66,7 @@ def test_parse_table_body(udisc_object):
         udisc_object.parseTableHead(soup)
         udisc_object.parseTableBody(soup)
 
-        assert len(udisc_object.data["players"]) == 3
+        assert len(udisc_object.data["players"]) == 4
         assert udisc_object.data["players"][0]["name"] == "Player One"
         assert udisc_object.data["players"][0]["place"] == "1"
         assert udisc_object.data["players"][0]["username"] == "@player1"
@@ -106,6 +106,18 @@ def test_parse_table_body(udisc_object):
         assert udisc_object.data["players"][2]["final_score"] == "+10"
         assert udisc_object.data["players"][2]["total_score"] == 95
 
+        assert udisc_object.data["players"][3]["name"] == "Player Four"
+        assert udisc_object.data["players"][3]["place"] == "4"
+        assert udisc_object.data["players"][3]["username"] == "@player4"
+        assert len(udisc_object.data["players"][3]["scores"]) == 18
+        assert udisc_object.data["players"][3]["scores"][0]["hole"] == "1"
+        assert udisc_object.data["players"][3]["scores"][0]["score"] == 0
+        assert udisc_object.data["players"][3]["scores"][9]["hole"] == "10"
+        assert udisc_object.data["players"][3]["scores"][9]["score"] == 0
+        assert udisc_object.data["players"][3]["scores"][17]["hole"] == "18"
+        assert udisc_object.data["players"][3]["scores"][17]["score"] == 0
+        assert udisc_object.data["players"][3]["final_score"] == "-"
+        assert udisc_object.data["players"][3]["total_score"] == 0
 
 @pytest.mark.parametrize(
     "url",

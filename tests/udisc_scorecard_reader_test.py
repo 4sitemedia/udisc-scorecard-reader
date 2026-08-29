@@ -70,6 +70,7 @@ def test_parse_table_body(udisc_object):
         assert udisc_object.data["players"][0]["name"] == "Player One"
         assert udisc_object.data["players"][0]["place"] == "1"
         assert udisc_object.data["players"][0]["username"] == "@player1"
+        assert udisc_object.data["players"][0]["valid"] == True
         assert len(udisc_object.data["players"][0]["scores"]) == 18
         assert udisc_object.data["players"][0]["scores"][0]["hole"] == "1"
         assert udisc_object.data["players"][0]["scores"][0]["score"] == 2
@@ -83,6 +84,7 @@ def test_parse_table_body(udisc_object):
         assert udisc_object.data["players"][1]["name"] == "Player Two"
         assert udisc_object.data["players"][1]["place"] == "2"
         assert udisc_object.data["players"][1]["username"] == "@player2"
+        assert udisc_object.data["players"][1]["valid"] == True
         assert len(udisc_object.data["players"][1]["scores"]) == 18
         assert udisc_object.data["players"][1]["scores"][0]["hole"] == "1"
         assert udisc_object.data["players"][1]["scores"][0]["score"] == 3
@@ -96,6 +98,7 @@ def test_parse_table_body(udisc_object):
         assert udisc_object.data["players"][2]["name"] == "Player Three"
         assert udisc_object.data["players"][2]["place"] == "3"
         assert udisc_object.data["players"][2]["username"] == "@player3"
+        assert udisc_object.data["players"][2]["valid"] == True
         assert len(udisc_object.data["players"][2]["scores"]) == 18
         assert udisc_object.data["players"][2]["scores"][0]["hole"] == "1"
         assert udisc_object.data["players"][2]["scores"][0]["score"] == 4
@@ -109,6 +112,7 @@ def test_parse_table_body(udisc_object):
         assert udisc_object.data["players"][3]["name"] == "Player Four"
         assert udisc_object.data["players"][3]["place"] == "4"
         assert udisc_object.data["players"][3]["username"] == "@player4"
+        assert udisc_object.data["players"][3]["valid"] == False
         assert len(udisc_object.data["players"][3]["scores"]) == 18
         assert udisc_object.data["players"][3]["scores"][0]["hole"] == "1"
         assert udisc_object.data["players"][3]["scores"][0]["score"] == 0

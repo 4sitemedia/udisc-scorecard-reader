@@ -93,6 +93,7 @@ class UDiscScorecardReader:
             player = {
                 "name": "",
                 "username": "",
+                "valid": True,
                 "scores": [],
             }
 
@@ -115,14 +116,17 @@ class UDiscScorecardReader:
                         elif total_index == 2:
                             player["total_score"] = int(element) if element.isnumeric() else 0
                 elif cell_index > 1:
-                    player["scores"].append(
-                        {
-                            "hole": self.data["course"]["holes"][cell_index - 2][
-                                "number"
-                            ],
-                            "score": int(cell.span.string) if cell.span.string.isnumeric() else 0,
-                        }
-                    )
+                    score = {
+                        "hole": self.data["course"]["holes"][cell_index - 2][
+                            "number"
+                        ],
+                        "score": int(cell.span.string) if cell.span.string.isnumeric() else 0,
+                    }
+
+                    if score["score"] == 0:
+                        player["valid"] = False
+
+                    player["scores"].append(score)
 
                 cell_index += 1
 

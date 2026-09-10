@@ -47,6 +47,7 @@ The shape of the resulting dictionary is:
         {
             "name": "Player One",
             "username": "@player1",
+            "doubles": False,
             "valid": True,
             "scores": [
                 {

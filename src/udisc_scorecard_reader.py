@@ -21,17 +21,18 @@ class UDiscScorecardReader:
             "location": "",
             "players": [],
         }
+        self.url = None
 
     def parse(self, url):
         self.validate_url(url)
 
         soup = self.request()
 
-        self.parseHeader(soup)
-        self.parseTableHead(soup)
-        self.parseTableBody(soup)
+        self.parse_header(soup)
+        self.parse_table_head(soup)
+        self.parse_table_body(soup)
 
-    def parseHeader(self, soup):
+    def parse_header(self, soup):
         self.data["course"]["name"] = soup.h1.string
         self.data["course"]["url"] = "https://udisc.com" + soup.h1.parent["href"]
 
@@ -52,7 +53,7 @@ class UDiscScorecardReader:
 
             index += 1
 
-    def parseTableHead(self, soup):
+    def parse_table_head(self, soup):
         cell_index = 0
         holes = []
 
@@ -84,7 +85,7 @@ class UDiscScorecardReader:
         self.data["course"]["holes"] = holes
         self.data["course"]["par"] = total["par"]
 
-    def parseTableBody(self, soup):
+    def parse_table_body(self, soup):
         for row in soup.table.tbody.children:
             if not isinstance(row, Tag):
                 continue
@@ -93,6 +94,7 @@ class UDiscScorecardReader:
             player = {
                 "name": "",
                 "username": "",
+                "doubles": True,
                 "valid": True,
                 "scores": [],
             }
@@ -105,10 +107,14 @@ class UDiscScorecardReader:
                     player["place"] = cell.string
                 elif cell_index == 1:
                     user = cell.find_all("div", {"class": "truncate"})
-                    player["name"] = user[0].string
 
-                    for element in user[1].stripped_strings:
-                        player["username"] += element
+                    if 1 <= len(user):
+                        player["name"] = user[0].string.strip()
+
+                    if 2 <= len(user):
+                        player["doubles"] = False
+                        for element in user[1].stripped_strings:
+                            player["username"] += element
                 elif cell_index - 2 == len(self.data["course"]["holes"]):
                     for total_index, element in enumerate(cell.stripped_strings):
                         if total_index == 0:
